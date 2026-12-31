@@ -1,15 +1,379 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090711"><title>SU — Özel Sohbet</title><link rel="manifest" href="/manifest.json"><style>
-:root{color-scheme:dark;--bg:#090711;--line:#292238;--purple:#9669ef;--muted:#a49bb6}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b174d,transparent 55%),var(--bg);color:#f7f3ff;font-family:system-ui,sans-serif;min-height:100dvh}.hidden{display:none!important}.screen{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}.login{width:min(100%,390px);background:#14111f;border:1px solid var(--line);border-radius:24px;padding:28px}.logo,.avatar{display:grid;place-items:center;background:linear-gradient(135deg,#bd8cff,#6336c8);font-weight:800}.logo{width:58px;height:58px;border-radius:20px;font-size:28px;margin-bottom:20px}.login h1{margin:0 0 8px}.muted{color:var(--muted);font-size:14px}.field{width:100%;margin:22px 0 12px;padding:15px;border:1px solid #393149;border-radius:14px;background:#0d0b15;color:white}.primary{border:0;border-radius:14px;background:linear-gradient(110deg,#a77aff,#7545d5);color:white;padding:14px;font-weight:700;width:100%}.error{color:#ff9eae;font-size:13px}.chat{height:100dvh;max-width:760px;margin:auto;display:flex;flex-direction:column;background:#0b0912}.top{height:72px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);background:#100d19}.avatar{width:42px;height:42px;border-radius:50%}.who{flex:1}.who strong{display:block}.online{font-size:12px;color:#8ee0b0}.iconbtn{background:#211a30;border:1px solid #342a48;color:#e9ddff;border-radius:12px;padding:9px}.messages{flex:1;overflow:auto;padding:20px 14px;display:flex;flex-direction:column;gap:12px}.bubble{max-width:84%;padding:12px 15px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}.user{align-self:flex-end;background:linear-gradient(135deg,#8657df,#6538b8);border-bottom-right-radius:5px}.su{align-self:flex-start;background:#1b1725;border:1px solid #30283e;border-bottom-left-radius:5px}.welcome{align-self:center;color:var(--muted);font-size:12px}.composer{display:flex;gap:9px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#100d19}.composer input{flex:1;min-width:0;background:#1b1725;border:1px solid #332a43;border-radius:24px;padding:13px 16px;color:white}.send{border:0;border-radius:50%;width:48px;height:48px;background:var(--purple);color:white;font-size:20px}
-</style></head><body>
-<section id="loginScreen" class="screen"><div class="login"><div class="logo">S</div><h1>Merhaba</h1><p class="muted">SU'nun özel sohbetine giriş yap.</p><form id="loginForm"><input id="password" class="field" type="password" placeholder="Giriş şifresi" autocomplete="current-password" required><button class="primary">Giriş yap</button></form><p id="loginError" class="error"></p></div></section>
-<main id="chatScreen" class="chat hidden"><header class="top"><div class="avatar">S</div><div class="who"><strong>SU</strong><span class="online">● çevrimiçi</span></div><button id="clearBtn" class="iconbtn">Temizle</button><button id="logoutBtn" class="iconbtn">Çıkış</button></header><section id="messages" class="messages"></section><div id="typing" class="muted hidden" style="padding:4px 16px">SU yazıyor…</div><form id="chatForm" class="composer"><input id="messageInput" maxlength="5000" placeholder="SU'ya mesaj yaz…" autocomplete="off"><button id="sendBtn" class="send">➤</button></form></main>
+
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b141a">
+<title>SU — Özel Sohbet</title>
+<link rel="manifest" href="/manifest.json">
+
+<style>
+:root{
+ color-scheme:dark;
+ --bg:#0b141a;
+ --panel:#111d24;
+ --line:#26343b;
+ --green:#075e54;
+ --accent:#00a884;
+ --text:#e9edef;
+ --muted:#86969d;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,system-ui,sans-serif;
+ min-height:100dvh;
+}
+.hidden{display:none!important}
+
+/* GİRİŞ */
+.screen{
+ min-height:100dvh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ background:radial-gradient(ellipse at top,#153a35,transparent 65%),var(--bg);
+}
+.login{
+ width:min(100%,390px);
+ background:#111d24;
+ border:1px solid #263b40;
+ border-radius:24px;
+ padding:30px 25px;
+ box-shadow:0 20px 70px #0007;
+}
+.logo,.avatar{
+ display:grid;
+ place-items:center;
+ background:linear-gradient(145deg,#20c997,#087e68);
+ color:white;
+ font-weight:800;
+}
+.logo{
+ width:62px;
+ height:62px;
+ border-radius:20px;
+ font-size:29px;
+ margin-bottom:22px;
+}
+.login h1{margin:0 0 8px;font-size:27px}
+.muted{color:var(--muted);font-size:14px}
+.field{
+ width:100%;
+ margin:22px 0 12px;
+ padding:16px;
+ border:1px solid #34464c;
+ border-radius:13px;
+ background:#0b141a;
+ color:white;
+ outline:none;
+ font-size:16px;
+}
+.field:focus,.composer input:focus{border-color:var(--accent)}
+.primary{
+ border:0;
+ border-radius:13px;
+ background:var(--accent);
+ color:#06251e;
+ padding:15px;
+ font-weight:700;
+ width:100%;
+ font-size:15px;
+}
+.error{color:#ff9b9b;font-size:13px}
+
+/* SOHBET */
+.chat{
+ height:100dvh;
+ max-width:850px;
+ margin:auto;
+ display:flex;
+ flex-direction:column;
+ background:#0b141a;
+}
+.top{
+ height:72px;
+ min-height:72px;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:0 15px;
+ border-bottom:1px solid var(--line);
+ background:#17252d;
+}
+.avatar{
+ width:44px;
+ height:44px;
+ min-width:44px;
+ border-radius:50%;
+ font-size:19px;
+}
+.who{flex:1;min-width:0}
+.who strong{
+ display:block;
+ font-size:16px;
+ letter-spacing:.2px;
+}
+.online{
+ display:block;
+ font-size:12px;
+ color:#00c99a;
+ margin-top:4px;
+}
+.iconbtn{
+ background:#22343c;
+ border:1px solid #34464c;
+ color:#dce5e8;
+ border-radius:10px;
+ padding:9px 11px;
+ font-size:12px;
+}
+
+/* MESAJLAR */
+.messages{
+ flex:1;
+ overflow:auto;
+ padding:20px 14px;
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ background:
+ radial-gradient(circle at 20% 20%,#14232a 1px,transparent 1px),
+ radial-gradient(circle at 80% 70%,#14232a 1px,transparent 1px),
+ #0b141a;
+ background-size:35px 35px,45px 45px,auto;
+}
+.bubble{
+ max-width:85%;
+ padding:11px 14px;
+ border-radius:13px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.5;
+ font-size:15px;
+ box-shadow:0 1px 2px #0003;
+}
+.user{
+ align-self:flex-end;
+ background:#005c4b;
+ color:#e9edef;
+ border-top-right-radius:4px;
+}
+.su{
+ align-self:flex-start;
+ background:#202c33;
+ color:#e9edef;
+ border-top-left-radius:4px;
+}
+.welcome{
+ align-self:center;
+ color:#aebdc3;
+ background:#18272e;
+ padding:8px 13px;
+ border-radius:9px;
+ font-size:12px;
+ margin-bottom:8px;
+}
+
+/* YAZMA ALANI */
+.composer{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ padding:11px 12px calc(11px + env(safe-area-inset-bottom));
+ border-top:1px solid #26343b;
+ background:#17252d;
+}
+.composer input{
+ flex:1;
+ min-width:0;
+ background:#26343b;
+ border:1px solid transparent;
+ border-radius:25px;
+ padding:14px 17px;
+ color:white;
+ font-size:15px;
+ outline:none;
+}
+.composer input::placeholder{color:#91a0a6}
+.send{
+ border:0;
+ border-radius:50%;
+ width:47px;
+ height:47px;
+ min-width:47px;
+ background:var(--accent);
+ color:#06251e;
+ font-size:21px;
+ font-weight:bold;
+ display:grid;
+ place-items:center;
+}
+.send:disabled{opacity:.5}
+#typing{
+ padding:5px 17px 9px;
+ background:#17252d;
+ color:#00c99a;
+}
+@media(min-width:700px){
+ .chat{border-left:1px solid #26343b;border-right:1px solid #26343b}
+ .messages{padding:25px 24px}
+ .bubble{max-width:75%}
+}
+</style>
+</head>
+
+<body>
+
+<section id="loginScreen" class="screen">
+ <div class="login">
+  <div class="logo">S</div>
+  <h1>Merhaba</h1>
+  <p class="muted">SU'nun özel sohbetine giriş yap.</p>
+  <form id="loginForm">
+   <input id="password" class="field" type="password" placeholder="Giriş şifresi" autocomplete="current-password" required>
+   <button class="primary">Giriş yap</button>
+  </form>
+  <p id="loginError" class="error"></p>
+ </div>
+</section>
+
+<main id="chatScreen" class="chat hidden">
+
+ <header class="top">
+  <div class="avatar">S</div>
+  <div class="who">
+   <strong>SU</strong>
+   <span class="online">● çevrimiçi</span>
+  </div>
+  <button id="clearBtn" class="iconbtn">Temizle</button>
+  <button id="logoutBtn" class="iconbtn">Çıkış</button>
+ </header>
+
+ <section id="messages" class="messages"></section>
+
+ <div id="typing" class="muted hidden">SU yazıyor…</div>
+
+ <form id="chatForm" class="composer">
+  <input id="messageInput" maxlength="5000" placeholder="SU'ya mesaj yaz…" autocomplete="off">
+  <button id="sendBtn" class="send" type="submit">➤</button>
+ </form>
+
+</main>
+
 <script>
-const $=id=>document.getElementById(id);let history=[];
-function render(){const box=$("messages");box.innerHTML='<div class="welcome">Bu sohbet sana özel ✨</div>';history.forEach(m=>{const d=document.createElement("div");d.className="bubble "+(m.role==="user"?"user":"su");d.textContent=m.text;box.append(d)});box.scrollTop=box.scrollHeight}
-function enter(){ $("loginScreen").classList.add("hidden");$("chatScreen").classList.remove("hidden");history=JSON.parse(localStorage.getItem("su_history")||"[]");render()}
-async function check(){try{const r=await fetch("/api/session");if((await r.json()).authenticated)enter()}catch{}}
-$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginError").textContent="";try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("password").value})}),d=await r.json();if(!r.ok)throw Error(d.error);enter()}catch(x){$("loginError").textContent=x.message||"Giriş başarısız"}};
-$("chatForm").onsubmit=async e=>{e.preventDefault();const text=$("messageInput").value.trim();if(!text)return;$("messageInput").value="";history.push({role:"user",text});localStorage.setItem("su_history",JSON.stringify(history));render();$("typing").classList.remove("hidden");$("sendBtn").disabled=true;try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})}),d=await r.json();if(!r.ok)throw Error(d.error);history.push({role:"model",text:d.reply});localStorage.setItem("su_history",JSON.stringify(history));render()}catch(x){history.pop();render();alert(x.message||"Yanıt alınamadı")}finally{$("typing").classList.add("hidden");$("sendBtn").disabled=false;$("messageInput").focus()}};
-$("clearBtn").onclick=()=>{if(confirm("Bu cihazdaki sohbet geçmişi silinsin mi?")){history=[];localStorage.removeItem("su_history");render()}};
-$("logoutBtn").onclick=async()=>{await fetch("/api/logout",{method:"POST"});$("chatScreen").classList.add("hidden");$("loginScreen").classList.remove("hidden");$("password").value=""};check();
-</script></body></html>
+const $=id=>document.getElementById(id);
+let history=[];
+
+function render(){
+ const box=$("messages");
+ box.innerHTML='<div class="welcome">Bu sohbet sana özel</div>';
+
+ history.forEach(m=>{
+  const d=document.createElement("div");
+  d.className="bubble "+(m.role==="user"?"user":"su");
+  d.textContent=m.text;
+  box.append(d);
+ });
+
+ box.scrollTop=box.scrollHeight;
+}
+
+function enter(){
+ $("loginScreen").classList.add("hidden");
+ $("chatScreen").classList.remove("hidden");
+ history=JSON.parse(localStorage.getItem("su_history")||"[]");
+ render();
+}
+
+async function check(){
+ try{
+  const r=await fetch("/api/session");
+  if((await r.json()).authenticated)enter();
+ }catch{}
+}
+
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ $("loginError").textContent="";
+
+ try{
+  const r=await fetch("/api/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({password:$("password").value})
+  });
+
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error);
+  enter();
+
+ }catch(x){
+  $("loginError").textContent=x.message||"Giriş başarısız";
+ }
+};
+
+$("chatForm").onsubmit=async e=>{
+ e.preventDefault();
+
+ const text=$("messageInput").value.trim();
+ if(!text)return;
+
+ $("messageInput").value="";
+ history.push({role:"user",text});
+ localStorage.setItem("su_history",JSON.stringify(history));
+ render();
+
+ $("typing").classList.remove("hidden");
+ $("sendBtn").disabled=true;
+
+ try{
+  const r=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:history})
+  });
+
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error);
+
+  history.push({role:"model",text:d.reply});
+  localStorage.setItem("su_history",JSON.stringify(history));
+  render();
+
+ }catch(x){
+  history.pop();
+  render();
+  alert(x.message||"Yanıt alınamadı");
+
+ }finally{
+  $("typing").classList.add("hidden");
+  $("sendBtn").disabled=false;
+  $("messageInput").focus();
+ }
+};
+
+$("clearBtn").onclick=()=>{
+ if(confirm("Bu cihazdaki sohbet geçmişi silinsin mi?")){
+  history=[];
+  localStorage.removeItem("su_history");
+  render();
+ }
+};
+
+$("logoutBtn").onclick=async()=>{
+ await fetch("/api/logout",{method:"POST"});
+ $("chatScreen").classList.add("hidden");
+ $("loginScreen").classList.remove("hidden");
+ $("password").value="";
+};
+
+check();
+</script>
+
+</body>
+</html>
